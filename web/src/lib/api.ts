@@ -33,6 +33,7 @@ export type Shelter = {
   type: "men" | "women" | "family";
   bedsFree: number;
   bedsUpdatedAt: string;
+  bedsUpdatedBy?: string;
   stale: boolean;
   distance?: number;
 };
@@ -74,3 +75,5 @@ export type FieldReport = {
   photoUrl?: string;
   faces?: Face[];
 };
+
+export type Arrival = { id: string; people: number; rescuedAt: string; claimedName?: string; note?: string };
