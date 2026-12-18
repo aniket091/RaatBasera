@@ -1,0 +1,207 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Raat Basera
+
+Parameters:
+  WebOrigin:
+    Type: String
+    Default: "*"
+  ColdThreshold:
+    Type: Number
+    Default: 10
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 256
+    Timeout: 15
+    Environment:
+      Variables:
+        REPORTS_TABLE: !Ref ReportsTable
+        SHELTERS_TABLE: !Ref SheltersTable
+        PHOTOS_BUCKET: !Ref PhotosBucket
+        ALERTS_TOPIC: !Ref AlertsTopic
+        USER_POOL_ID: !Ref UserPool
+        COLD_THRESHOLD: !Ref ColdThreshold
+
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: raatbasera-users
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: false
+          RequireUppercase: false
+          RequireNumbers: false
+          RequireSymbols: false
+      Schema:
+        - Name: name
+          AttributeDataType: String
+          Mutable: true
+          Required: true
+        - Name: shelterId
+          AttributeDataType: String
+          Mutable: true
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      ReadAttributes: [email, email_verified, name, custom:shelterId]
+      WriteAttributes: [email, name]
+
+  ReportsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: S }
+        - { AttributeName: status, AttributeType: S }
+        - { AttributeName: createdAt, AttributeType: S }
+        - { AttributeName: shelterId, AttributeType: S }
+        - { AttributeName: rescuedAt, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byStatus
+          KeySchema:
+            - { AttributeName: status, KeyType: HASH }
+            - { AttributeName: createdAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+        - IndexName: byShelter
+          KeySchema:
+            - { AttributeName: shelterId, KeyType: HASH }
+            - { AttributeName: rescuedAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+
+  SheltersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+
+  PhotosBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [POST, GET]
+            AllowedOrigins: [!Ref WebOrigin]
+            AllowedHeaders: ["*"]
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-photos
+            Status: Enabled
+            ExpirationInDays: 30
+
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Raat Basera
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref WebOrigin]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, PUT, OPTIONS]
+      Auth:
+        Authorizers:
+          Cognito:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience: [!Ref UserPoolClient]
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: dist/
+      Handler: api.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref ReportsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref SheltersTable }
+        - S3CrudPolicy: { BucketName: !Ref PhotosBucket }
+        - SNSPublishMessagePolicy: { TopicName: !GetAtt AlertsTopic.TopicName }
+        - Statement:
+            - Effect: Allow
+              Action: [sns:Subscribe]
+              Resource: !Ref AlertsTopic
+            - Effect: Allow
+              Action: [cognito-idp:AdminUpdateUserAttributes]
+              Resource: !GetAtt UserPool.Arn
+            - Effect: Allow
+              Action: [rekognition:DetectFaces]
+              Resource: "*"
+      Events:
+        CreateReport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports, Method: POST } }
+        GetReport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}, Method: GET } }
+        Upload: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /uploads, Method: POST } }
+        ListShelters: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters, Method: GET } }
+        Stats: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /stats, Method: GET } }
+        ListReports: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports, Method: GET, Auth: { Authorizer: Cognito } } }
+        Claim: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/claim, Method: POST, Auth: { Authorizer: Cognito } } }
+        Release: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/release, Method: POST, Auth: { Authorizer: Cognito } } }
+        Rescue: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/rescue, Method: POST, Auth: { Authorizer: Cognito } } }
+        Close: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/close, Method: POST, Auth: { Authorizer: Cognito } } }
+        Beds: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters/{id}/beds, Method: PUT, Auth: { Authorizer: Cognito } } }
+        Join: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters/{id}/join, Method: POST, Auth: { Authorizer: Cognito } } }
+        Arrivals: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters/{id}/arrivals, Method: GET, Auth: { Authorizer: Cognito } } }
+        Subscribe: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /alerts/subscribe, Method: POST, Auth: { Authorizer: Cognito } } }
+
+  ExpireClaimsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: dist/
+      Handler: jobs.expireClaims
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref ReportsTable }
+      Events:
+        Every15:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(15 minutes)
+
+  ColdNightFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: dist/
+      Handler: jobs.coldNight
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref ReportsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref SheltersTable }
+        - SNSPublishMessagePolicy: { TopicName: !GetAtt AlertsTopic.TopicName }
+      Events:
+        Nightly:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 21 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  SheltersTable:
+    Value: !Ref SheltersTable
+  AlertsTopic:
+    Value: !Ref AlertsTopic
