@@ -22,3 +22,19 @@ export const api = async <T>(path: string, init: RequestInit & { token?: string 
 };
 
 export type Stats = { open: number; claimed: number; rescued: number; bedsFree: number; shelters: number };
+
+export type Shelter = {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  capacity: number;
+  type: "men" | "women" | "family";
+  bedsFree: number;
+  bedsUpdatedAt: string;
+  stale: boolean;
+  distance?: number;
+};
+
+export type CreatedReport = { id: string; merged: boolean; shelters: Shelter[] };
