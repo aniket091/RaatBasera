@@ -30,8 +30,9 @@ export default function ReportMap({ reports, shelters, me, selected, mine, onSel
   return (
     <MapContainer center={[me?.lat ?? DELHI.lat, me?.lng ?? DELHI.lng]} zoom={12} className="h-full w-full" zoomControl={false}>
       <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        className="map-dark"
       />
       <Focus point={focus} />
       {shelters.map((s) => (
@@ -53,7 +54,7 @@ export default function ReportMap({ reports, shelters, me, selected, mine, onSel
           radius={r.id === selected ? 13 : 9}
           eventHandlers={{ click: () => onSelect(r.id) }}
           pathOptions={{
-            color: r.claimedBy === mine && r.status === "claimed" ? "#ffffff" : COLOR[r.status],
+            color: mine && r.claimedBy === mine && r.status === "claimed" ? "#ffffff" : COLOR[r.status],
             fillColor: COLOR[r.status],
             fillOpacity: 0.85,
             weight: r.id === selected ? 3 : 2,
