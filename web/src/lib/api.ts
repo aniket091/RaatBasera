@@ -54,3 +54,23 @@ export type TrackedReport = {
   closedReason?: "not_found" | "refused" | "helped_onsite" | "duplicate";
   shelter?: { name: string; address: string; lat: number; lng: number };
 };
+
+export type Face = { left: number; top: number; width: number; height: number };
+
+export type FieldReport = {
+  id: string;
+  status: ReportStatus;
+  lat: number;
+  lng: number;
+  people: number;
+  note: string;
+  seenCount: number;
+  createdAt: string;
+  lastSeenAt?: string;
+  claimedBy?: string;
+  claimedName?: string;
+  claimedAt?: string;
+  expiresAt?: string;
+  photoUrl?: string;
+  faces?: Face[];
+};
