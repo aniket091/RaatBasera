@@ -1,0 +1,12 @@
+node_modules
+dist
+.aws-sam
+.env
+.env.local
+samconfig.toml
+.DS_Store
+*.log
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
