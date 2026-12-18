@@ -38,3 +38,19 @@ export type Shelter = {
 };
 
 export type CreatedReport = { id: string; merged: boolean; shelters: Shelter[] };
+
+export type ReportStatus = "open" | "claimed" | "rescued" | "closed";
+
+export type TrackedReport = {
+  id: string;
+  status: ReportStatus;
+  people: number;
+  seenCount: number;
+  createdAt: string;
+  claimedAt?: string;
+  volunteer?: string;
+  rescuedAt?: string;
+  closedAt?: string;
+  closedReason?: "not_found" | "refused" | "helped_onsite" | "duplicate";
+  shelter?: { name: string; address: string; lat: number; lng: number };
+};
