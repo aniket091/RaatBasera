@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db, queryAll, REPORTS } from "./db";
 import { distance, hoursAgo } from "./geo";
 import { HttpError } from "./http";
+import { detectFaces } from "./faces";
 import type { PublicShelter, Report, ReportStatus, Shelter } from "./types";
 
 const s3 = new S3Client({});
@@ -49,7 +50,8 @@ export const createReport = async (input: z.infer<typeof NewReport>) => {
     return { id: nearby.id, merged: true };
   }
 
-  const report: Report = { ...input, id: randomUUID(), status: "open", seenCount: 1, createdAt: now };
+  const faces = input.photoKey ? await detectFaces(input.photoKey) : undefined;
+  const report: Report = { ...input, faces, id: randomUUID(), status: "open", seenCount: 1, createdAt: now };
   await db.send(new PutCommand({ TableName: REPORTS, Item: report }));
   return { id: report.id, merged: false };
 };
