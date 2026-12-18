@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api, type Stats } from "@/lib/api";
 import { tonightLow } from "@/lib/weather";
+import YourReports from "@/components/YourReports";
 
 const steps = [
   { icon: "📍", title: "Report", body: "Snap a photo and drop a pin. No sign up, takes ten seconds." },
@@ -57,6 +58,8 @@ export default function Home() {
         <Stat label="people sheltered today" value={stats.data?.rescued} tone="text-warm" />
         <Stat label={`free beds in ${stats.data?.shelters ?? "–"} shelters`} value={stats.data?.bedsFree} tone="text-ink" />
       </section>
+
+      <YourReports />
 
       <section className="grid gap-3 sm:grid-cols-3">
         {steps.map((s, i) => (

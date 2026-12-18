@@ -20,8 +20,12 @@ export default function Timeline({ report }: { report: TrackedReport }) {
       tone: "bg-ember",
     },
     {
-      title: report.claimedAt ? `${report.volunteer ?? "A volunteer"} is on the way` : "Waiting for a volunteer",
-      body: report.claimedAt ? "They claimed it so no one else doubles up." : "Volunteers nearby can see this on their map.",
+      title: !report.claimedAt
+        ? "Waiting for a volunteer"
+        : report.status === "claimed"
+          ? `${report.volunteer ?? "A volunteer"} is on the way`
+          : `${report.volunteer ?? "A volunteer"} took it`,
+      body: report.status === "claimed" ? "They claimed it so no one else doubles up." : report.claimedAt ? undefined : "Volunteers nearby can see this on their map.",
       at: report.claimedAt,
       done: Boolean(report.claimedAt),
       tone: "bg-cold",
