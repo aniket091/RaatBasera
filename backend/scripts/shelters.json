@@ -1,0 +1,16 @@
+[
+  { "id": "kashmere-gate", "name": "Rain Basera Kashmere Gate", "address": "Near ISBT, Kashmere Gate", "lat": 28.6675, "lng": 77.2289, "capacity": 120, "type": "men" },
+  { "id": "jama-masjid", "name": "Rain Basera Jama Masjid", "address": "Meena Bazaar, Jama Masjid", "lat": 28.6505, "lng": 77.2345, "capacity": 80, "type": "men" },
+  { "id": "nizamuddin", "name": "Rain Basera Nizamuddin", "address": "Near Nizamuddin Dargah", "lat": 28.5913, "lng": 77.2425, "capacity": 100, "type": "men" },
+  { "id": "sarai-kale-khan", "name": "Rain Basera Sarai Kale Khan", "address": "Opp. ISBT Sarai Kale Khan", "lat": 28.5885, "lng": 77.2565, "capacity": 150, "type": "family" },
+  { "id": "aiims", "name": "Rain Basera AIIMS", "address": "Near AIIMS Metro, Ansari Nagar", "lat": 28.5672, "lng": 77.2100, "capacity": 200, "type": "family" },
+  { "id": "yamuna-pushta", "name": "Rain Basera Yamuna Pushta", "address": "Yamuna Pushta, Geeta Colony", "lat": 28.6550, "lng": 77.2550, "capacity": 250, "type": "men" },
+  { "id": "new-delhi-rly", "name": "Rain Basera Ajmeri Gate", "address": "Near New Delhi Railway Station", "lat": 28.6420, "lng": 77.2210, "capacity": 90, "type": "men" },
+  { "id": "chandni-chowk", "name": "Rain Basera Fatehpuri", "address": "Fatehpuri, Chandni Chowk", "lat": 28.6575, "lng": 77.2215, "capacity": 60, "type": "women" },
+  { "id": "connaught-place", "name": "Rain Basera Bangla Sahib", "address": "Near Gurudwara Bangla Sahib", "lat": 28.6265, "lng": 77.2090, "capacity": 70, "type": "family" },
+  { "id": "safdarjung", "name": "Rain Basera Safdarjung", "address": "Opp. Safdarjung Hospital", "lat": 28.5685, "lng": 77.2065, "capacity": 120, "type": "family" },
+  { "id": "anand-vihar", "name": "Rain Basera Anand Vihar", "address": "Near Anand Vihar ISBT", "lat": 28.6468, "lng": 77.3160, "capacity": 140, "type": "men" },
+  { "id": "kalkaji", "name": "Rain Basera Kalkaji", "address": "Near Kalkaji Mandir", "lat": 28.5490, "lng": 77.2590, "capacity": 60, "type": "women" },
+  { "id": "dwarka", "name": "Rain Basera Dwarka Sec 3", "address": "Sector 3, Dwarka", "lat": 28.6040, "lng": 77.0450, "capacity": 80, "type": "family" },
+  { "id": "rohini", "name": "Rain Basera Rohini", "address": "Sector 7, Rohini", "lat": 28.7150, "lng": 77.1150, "capacity": 70, "type": "men" }
+]
