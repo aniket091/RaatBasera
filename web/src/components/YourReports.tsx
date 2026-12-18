@@ -6,6 +6,7 @@ import { useQueries } from "@tanstack/react-query";
 import { api, type TrackedReport } from "@/lib/api";
 import { myReports, type Mine } from "@/lib/mine";
 import { ago } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 const LABEL = {
   open: { text: "Waiting for a volunteer", tone: "text-ember" },
@@ -15,6 +16,7 @@ const LABEL = {
 };
 
 export default function YourReports() {
+  const { t } = useT();
   const [mine, setMine] = useState<Mine[]>([]);
   useEffect(() => setMine(myReports().slice(0, 5)), []);
 
@@ -30,7 +32,7 @@ export default function YourReports() {
 
   return (
     <section className="space-y-3">
-      <h2 className="font-semibold">Your reports</h2>
+      <h2 className="font-semibold">{t("yours")}</h2>
       <div className="card divide-y divide-line">
         {mine.map((m, i) => {
           const r = results[i]?.data;
