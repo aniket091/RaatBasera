@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { confirmSignUp, resendSignUpCode, signIn, signUp } from "aws-amplify/auth";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 
 type Mode = "signin" | "signup" | "confirm";
 
@@ -11,6 +12,7 @@ function Login() {
   const router = useRouter();
   const next = useSearchParams().get("next") ?? "/volunteer";
   const { refresh } = useAuth();
+  const { t } = useT();
   const [mode, setMode] = useState<Mode>("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,7 +28,7 @@ function Login() {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e.message : t("l.error"));
     } finally {
       setBusy(false);
     }
@@ -42,7 +44,7 @@ function Login() {
     run(async () => {
       if (mode === "signup") {
         await signUp({ username: email, password, options: { userAttributes: { email, name } } });
-        setInfo(`We sent a 6 digit code to ${email}`);
+        setInfo(t("l.sent", { email }));
         setMode("confirm");
         return;
       }
@@ -52,7 +54,7 @@ function Login() {
       const res = await signIn({ username: email, password });
       if (res.nextStep.signInStep === "CONFIRM_SIGN_UP") {
         await resendSignUpCode({ username: email });
-        setInfo(`Confirm your email first. New code sent to ${email}`);
+        setInfo(t("l.resent", { email }));
         setMode("confirm");
         return;
       }
@@ -64,24 +66,24 @@ function Login() {
     <div className="mx-auto max-w-sm space-y-6 pt-10">
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight">
-          {mode === "signup" ? "Join as a volunteer" : mode === "confirm" ? "Check your email" : "Welcome back"}
+          {t(mode === "signup" ? "l.signup" : mode === "confirm" ? "l.confirm" : "l.signin")}
         </h1>
         <p className="mt-2 text-mute">
-          {mode === "confirm" ? info : "Volunteers and shelter staff sign in here. Reporting doesn't need an account."}
+          {mode === "confirm" ? info : t("l.sub")}
         </p>
       </div>
 
       <form onSubmit={submit} className="card space-y-3 p-5">
         {mode === "signup" && (
-          <input className="input" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
+          <input className="input" placeholder={t("l.name")} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
         )}
         {mode !== "confirm" && (
           <>
-            <input className="input" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+            <input className="input" type="email" placeholder={t("l.email")} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             <input
               className="input"
               type="password"
-              placeholder="Password (8+ characters)"
+              placeholder={t("l.password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={8}
@@ -104,20 +106,20 @@ function Login() {
         )}
         {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
         <button disabled={busy} className="btn-ember w-full">
-          {busy ? "Please wait…" : mode === "signup" ? "Create account" : mode === "confirm" ? "Confirm and sign in" : "Sign in"}
+          {busy ? t("l.wait") : t(mode === "signup" ? "l.create" : mode === "confirm" ? "l.confirmBtn" : "l.signinBtn")}
         </button>
       </form>
 
       <p className="text-center text-sm text-mute">
         {mode === "signin" ? (
           <>
-            New here?{" "}
-            <button onClick={() => setMode("signup")} className="font-medium text-ember hover:underline">Create an account</button>
+            {t("l.new")}{" "}
+            <button onClick={() => setMode("signup")} className="font-medium text-ember hover:underline">{t("l.create")}</button>
           </>
         ) : (
           <>
-            Already have an account?{" "}
-            <button onClick={() => setMode("signin")} className="font-medium text-ember hover:underline">Sign in</button>
+            {t("l.have")}{" "}
+            <button onClick={() => setMode("signin")} className="font-medium text-ember hover:underline">{t("l.signinBtn")}</button>
           </>
         )}
       </p>
