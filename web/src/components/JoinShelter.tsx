@@ -29,7 +29,7 @@ export default function JoinShelter() {
         }}
         className="card space-y-3 p-5"
       >
-        <select value={shelterId} onChange={(e) => setShelterId(e.target.value)} required className="input">
+        <select value={shelterId} onChange={(e) => setShelterId(e.target.value)} required aria-label="Your shelter" className="input">
           <option value="">Choose your shelter</option>
           {shelters.data
             ?.slice()
@@ -44,6 +44,7 @@ export default function JoinShelter() {
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           placeholder="Staff code"
+          aria-label="Staff code"
           required
           minLength={4}
           className="input font-mono tracking-widest uppercase"

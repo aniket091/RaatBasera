@@ -75,14 +75,15 @@ function Login() {
 
       <form onSubmit={submit} className="card space-y-3 p-5">
         {mode === "signup" && (
-          <input className="input" placeholder={t("l.name")} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
+          <input className="input" aria-label={t("l.name")} placeholder={t("l.name")} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
         )}
         {mode !== "confirm" && (
           <>
-            <input className="input" type="email" placeholder={t("l.email")} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+            <input className="input" type="email" aria-label={t("l.email")} placeholder={t("l.email")} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             <input
               className="input"
               type="password"
+              aria-label={t("l.password")}
               placeholder={t("l.password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -96,6 +97,7 @@ function Login() {
           <input
             className="input text-center text-2xl tracking-[0.5em]"
             inputMode="numeric"
+            aria-label="6 digit code"
             placeholder="000000"
             value={code}
             onChange={(e) => setCode(e.target.value)}

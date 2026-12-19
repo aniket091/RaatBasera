@@ -150,6 +150,7 @@ export default function ReportPage() {
           onChange={(e) => setNote(e.target.value)}
           maxLength={250}
           rows={3}
+          aria-label={t("r.note")}
           placeholder={t("r.note")}
           className="input resize-none"
         />
