@@ -26,7 +26,11 @@ Raat Basera connects the three:
 - Volunteers can close a report as "couldn't find them", "refused", "helped on the spot" or "duplicate"
 - Faces in photos are detected with Rekognition and blurred in the volunteer view
 - Cold night alerts: at 9 PM IST, if tonight's low is 10°C or less, subscribed volunteers get an email with how many people are waiting
-- Hindi / English toggle, installable as a PWA
+- Full Hindi / English toggle across every screen, including relative times ("10 मिनट पहले")
+- Reports survive a bad network: the send is retried, the form is never cleared on failure, and an offline notice shows until the connection is back
+- A volunteer's claim counts down live and turns orange in the last 10 minutes
+- Works by keyboard: visible focus, sheets close on Escape and hand focus back
+- Installable as a PWA, laid out for a 375 px phone first
 
 ## Architecture
 
