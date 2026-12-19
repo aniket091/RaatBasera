@@ -1,9 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const dynamic = "force-static";
-export const size = { width: 512, height: 512 };
-export const contentType = "image/png";
-
 export const art = (box: { width: number; height: number }) => {
   const k = box.width / 512;
   return new ImageResponse(
@@ -26,7 +22,3 @@ export const art = (box: { width: number; height: number }) => {
     box,
   );
 };
-
-export default function Icon() {
-  return art(size);
-}

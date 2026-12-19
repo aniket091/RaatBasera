@@ -11,10 +11,18 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#101114",
     theme_color: "#101114",
-    icons: [{ src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" }],
+    id: "/",
+    lang: "en",
+    orientation: "portrait",
+    categories: ["social", "utilities"],
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
     shortcuts: [
-      { name: "Report someone", url: "/report" },
-      { name: "Volunteer map", url: "/volunteer" },
+      { name: "Report someone", url: "/report/" },
+      { name: "Volunteer map", url: "/volunteer/" },
     ],
   };
 }

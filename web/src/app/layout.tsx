@@ -10,9 +10,18 @@ const plexDev = IBM_Plex_Sans_Devanagari({ subsets: ["devanagari"], weight: ["40
 export const metadata: Metadata = {
   title: "Raat Basera",
   description: "Report someone sleeping out in the cold and get them to a night shelter with a free bed.",
+  applicationName: "Raat Basera",
+  icons: { icon: [{ url: "/icon-192.png", type: "image/png", sizes: "192x192" }], apple: "/apple-icon.png" },
+  appleWebApp: { capable: true, title: "Raat Basera", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
+  openGraph: {
+    title: "Raat Basera",
+    description: "Report someone sleeping out in the cold and get them to a night shelter with a free bed.",
+    images: [{ url: "/icon-512.png", width: 512, height: 512 }],
+  },
 };
 
-export const viewport: Viewport = { themeColor: "#101114" };
+export const viewport: Viewport = { themeColor: "#101114", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans text-ink antialiased">
         <Providers>
           <Header />
-          <main className="mx-auto w-full max-w-5xl px-5 pb-16">{children}</main>
+          <main className="mx-auto w-full max-w-5xl px-5 pb-[max(4rem,env(safe-area-inset-bottom))]">{children}</main>
         </Providers>
       </body>
     </html>
