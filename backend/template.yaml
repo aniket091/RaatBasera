@@ -150,20 +150,20 @@ Resources:
               Action: [rekognition:DetectFaces]
               Resource: "*"
       Events:
-        CreateReport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports, Method: POST } }
-        GetReport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}, Method: GET } }
-        Upload: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /uploads, Method: POST } }
-        ListShelters: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters, Method: GET } }
-        Stats: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /stats, Method: GET } }
-        ListReports: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports, Method: GET, Auth: { Authorizer: Cognito } } }
-        Claim: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/claim, Method: POST, Auth: { Authorizer: Cognito } } }
-        Release: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/release, Method: POST, Auth: { Authorizer: Cognito } } }
-        Rescue: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/rescue, Method: POST, Auth: { Authorizer: Cognito } } }
-        Close: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /reports/{id}/close, Method: POST, Auth: { Authorizer: Cognito } } }
-        Beds: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters/{id}/beds, Method: PUT, Auth: { Authorizer: Cognito } } }
-        Join: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters/{id}/join, Method: POST, Auth: { Authorizer: Cognito } } }
-        Arrivals: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /shelters/{id}/arrivals, Method: GET, Auth: { Authorizer: Cognito } } }
-        Subscribe: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /alerts/subscribe, Method: POST, Auth: { Authorizer: Cognito } } }
+        CreateReport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports", Method: POST } }
+        GetReport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports/{id}", Method: GET } }
+        Upload: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/uploads", Method: POST } }
+        ListShelters: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/shelters", Method: GET } }
+        Stats: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/stats", Method: GET } }
+        ListReports: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports", Method: GET, Auth: { Authorizer: Cognito } } }
+        Claim: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports/{id}/claim", Method: POST, Auth: { Authorizer: Cognito } } }
+        Release: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports/{id}/release", Method: POST, Auth: { Authorizer: Cognito } } }
+        Rescue: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports/{id}/rescue", Method: POST, Auth: { Authorizer: Cognito } } }
+        Close: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports/{id}/close", Method: POST, Auth: { Authorizer: Cognito } } }
+        Beds: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/shelters/{id}/beds", Method: PUT, Auth: { Authorizer: Cognito } } }
+        Join: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/shelters/{id}/join", Method: POST, Auth: { Authorizer: Cognito } } }
+        Arrivals: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/shelters/{id}/arrivals", Method: GET, Auth: { Authorizer: Cognito } } }
+        Subscribe: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/alerts/subscribe", Method: POST, Auth: { Authorizer: Cognito } } }
 
   ExpireClaimsFunction:
     Type: AWS::Serverless::Function
