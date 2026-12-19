@@ -13,6 +13,7 @@ import ReportCard from "@/components/ReportCard";
 import Sheet from "@/components/Sheet";
 import Toast, { type ToastMsg } from "@/components/Toast";
 import { useT } from "@/lib/i18n";
+import { pushSubscription, pushSupported } from "@/lib/push";
 
 const ReportMap = dynamic(() => import("@/components/ReportMap"), {
   ssr: false,
@@ -65,6 +66,12 @@ function Dashboard() {
     },
   });
 
+  const push = useMutation({
+    mutationFn: async () => authed("/push/volunteer", { method: "POST", body: JSON.stringify({ ...(await pushSubscription()), lang }) }),
+    onSuccess: () => setToast({ text: t("v.pushOn") }),
+    onError: (e) => setToast({ text: e.message === "denied" ? t("push.denied") : e.message, tone: "error" }),
+  });
+
   const subscribe = useMutation({
     mutationFn: () => authed<{ email: string }>("/alerts/subscribe", { method: "POST" }),
     onSuccess: (r) => setToast({ text: t("v.alertsSent", { email: r.email }) }),
@@ -89,9 +96,16 @@ function Dashboard() {
             {fix ? "" : t("v.noLoc")}
           </p>
         </div>
-        <button onClick={() => subscribe.mutate()} disabled={subscribe.isPending} className="btn-ghost py-2 text-sm">
-          {t("v.alerts")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {pushSupported() && (
+            <button onClick={() => push.mutate()} disabled={push.isPending} className="btn-ghost py-2 text-sm">
+              {t("v.push")}
+            </button>
+          )}
+          <button onClick={() => subscribe.mutate()} disabled={subscribe.isPending} className="btn-ghost py-2 text-sm">
+            {t("v.alerts")}
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">

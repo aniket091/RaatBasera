@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { pushSubscription, pushSupported } from "@/lib/push";
 import { api, type TrackedReport } from "@/lib/api";
 import Timeline from "@/components/Timeline";
 import { useT } from "@/lib/i18n";
@@ -12,7 +13,24 @@ const DONE = ["rescued", "closed"];
 
 function Track() {
   const id = useSearchParams().get("id");
-  const { t } = useT();
+  const { t, lang } = useT();
+  const [watching, setWatching] = useState(false);
+  const [canPush, setCanPush] = useState(false);
+  const [ios, setIos] = useState(false);
+
+  useEffect(() => {
+    setCanPush(pushSupported());
+    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    setWatching(Boolean(id && localStorage.getItem(`rb:watch:${id}`)));
+  }, [id]);
+
+  const watch = useMutation({
+    mutationFn: async () => api(`/reports/${id}/watch`, { method: "POST", body: JSON.stringify({ ...(await pushSubscription()), lang }) }),
+    onSuccess: () => {
+      localStorage.setItem(`rb:watch:${id}`, "1");
+      setWatching(true);
+    },
+  });
   const report = useQuery({
     queryKey: ["report", id],
     queryFn: () => api<TrackedReport>(`/reports/${id}`),
@@ -45,6 +63,19 @@ function Track() {
       <div className="card p-6">
         <Timeline report={r} />
       </div>
+      {!DONE.includes(r.status) && (watching ? (
+        <p className="border-l-2 border-warm pl-3 text-sm text-warm">{t("t.notifyOn")}</p>
+      ) : canPush ? (
+        <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-semibold">{t("t.notifyTitle")}</h2>
+            <p className="text-sm text-mute">{watch.error ? (watch.error.message === "denied" ? t("push.denied") : watch.error.message) : t("t.notifyHint")}</p>
+          </div>
+          <button onClick={() => watch.mutate()} disabled={watch.isPending} className="btn-ember py-2 text-sm">{t("t.notify")}</button>
+        </div>
+      ) : ios ? (
+        <p className="text-sm text-mute">{t("push.ios")}</p>
+      ) : null)}
       <Link href="/report" className="btn-ghost w-full">{t("t.again")}</Link>
     </div>
   );
