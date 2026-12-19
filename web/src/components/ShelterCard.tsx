@@ -11,7 +11,7 @@ export default function ShelterCard({ shelter, best }: { shelter: Shelter; best?
         <div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold">{shelter.name}</h3>
-            {best && <span className="rounded-full bg-warm/15 px-2 py-0.5 text-xs font-medium text-warm">Best match</span>}
+            {best && <span className="text-xs font-semibold uppercase tracking-wide text-warm">Best match</span>}
           </div>
           <p className="mt-0.5 text-sm text-mute">
             {shelter.address} · {TYPE[shelter.type]}
@@ -24,7 +24,7 @@ export default function ShelterCard({ shelter, best }: { shelter: Shelter; best?
       </div>
       <div className="mt-3 flex items-center justify-between text-sm">
         <span className={shelter.stale ? "text-ember" : "text-mute"}>
-          {shelter.stale ? "⚠ " : ""}updated {ago(shelter.bedsUpdatedAt)}
+          updated {ago(shelter.bedsUpdatedAt)}
         </span>
         <span className="flex items-center gap-3">
           <span className="text-mute">{km(shelter.distance)}</span>

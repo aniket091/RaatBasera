@@ -9,7 +9,7 @@ export default function Sheet({ title, onClose, children }: { title: string; onC
         role="dialog"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-line bg-panel p-5 sm:rounded-2xl"
+        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-lg border border-line bg-panel p-5 sm:rounded-lg"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>

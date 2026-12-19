@@ -110,7 +110,7 @@ function Dashboard() {
         </div>
 
         <div className="space-y-3 lg:h-[70dvh] lg:overflow-y-auto lg:pr-1">
-          <div className="flex gap-1 rounded-xl bg-panel-2 p-1 text-sm">
+          <div className="flex gap-1 rounded-lg bg-panel-2 p-1 text-sm">
             {(["open", "mine"] as const).map((t) => (
               <button
                 key={t}
@@ -158,7 +158,7 @@ function Dashboard() {
                   key={s.id}
                   disabled={!fits || act.isPending}
                   onClick={() => act.mutate({ id: rescuing.id, action: "rescue", body: { shelterId: s.id } })}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-panel-2 p-3 text-left hover:border-warm disabled:opacity-40"
+                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-panel-2 p-3 text-left hover:border-warm disabled:opacity-40"
                 >
                   <div>
                     <div className="font-medium">{s.name}</div>
@@ -183,7 +183,7 @@ function Dashboard() {
                 key={x.id}
                 disabled={act.isPending}
                 onClick={() => act.mutate({ id: closing.id, action: "close", body: { reason: x.id } })}
-                className="w-full rounded-xl border border-line bg-panel-2 p-3 text-left hover:border-mute"
+                className="w-full rounded-lg border border-line bg-panel-2 p-3 text-left hover:border-mute"
               >
                 <div className="font-medium">{x.label}</div>
                 <div className="text-xs text-mute">{x.hint}</div>

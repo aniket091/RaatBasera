@@ -28,7 +28,7 @@ export default function ReportCard({ report: r, distance, me, selected, busy, on
     >
       <div className="flex gap-3 p-3">
         {r.photoUrl ? (
-          <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-panel-2">
+          <div className="relative size-20 shrink-0 overflow-hidden rounded-md bg-panel-2">
             <img src={r.photoUrl} alt="Reported spot" className="size-full object-cover" />
             {r.faces?.map((f, i) => (
               <span
@@ -39,7 +39,7 @@ export default function ReportCard({ report: r, distance, me, selected, busy, on
             ))}
           </div>
         ) : (
-          <div className="grid size-20 shrink-0 place-items-center rounded-lg bg-panel-2 text-2xl">📍</div>
+          <div className="grid size-20 shrink-0 place-items-center rounded-md bg-panel-2 text-xs text-mute">no photo</div>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
