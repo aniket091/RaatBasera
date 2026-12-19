@@ -12,21 +12,19 @@ import RequireAuth from "@/components/RequireAuth";
 import ReportCard from "@/components/ReportCard";
 import Sheet from "@/components/Sheet";
 import Toast, { type ToastMsg } from "@/components/Toast";
+import { useT } from "@/lib/i18n";
 
 const ReportMap = dynamic(() => import("@/components/ReportMap"), {
   ssr: false,
   loading: () => <div className="size-full animate-pulse bg-panel-2" />,
 });
 
-const REASONS = [
-  { id: "not_found", label: "Couldn't find them", hint: "They may have moved on" },
-  { id: "refused", label: "They didn't want to go", hint: "Offered a shelter, they said no" },
-  { id: "helped_onsite", label: "Helped on the spot", hint: "Blanket, food or tea given" },
-  { id: "duplicate", label: "Same as another report", hint: "Already being handled" },
-] as const;
+const REASONS = ["not_found", "refused", "helped_onsite", "duplicate"] as const;
+const DONE = { claim: "v.claimed", release: "v.released", rescue: "v.rescued", close: "v.closedToast" } as const;
 
 function Dashboard() {
   const { user } = useAuth();
+  const { t, lang } = useT();
   const qc = useQueryClient();
   const { fix } = useLocation();
   const [selected, setSelected] = useState<string>();
@@ -56,9 +54,7 @@ function Dashboard() {
     mutationFn: ({ id, action, body }: { id: string; action: string; body?: object }) =>
       authed(`/reports/${id}/${action}`, { method: "POST", body: body ? JSON.stringify(body) : undefined }),
     onSuccess: (_, { action }) => {
-      setToast({
-        text: { claim: "It's yours. Head over when you can.", release: "Released for someone else", rescue: "Bed booked. Thank you!", close: "Closed" }[action] ?? "Done",
-      });
+      setToast({ text: t(DONE[action as keyof typeof DONE] ?? "v.done") });
       setRescuing(undefined);
       setClosing(undefined);
     },
@@ -71,7 +67,7 @@ function Dashboard() {
 
   const subscribe = useMutation({
     mutationFn: () => authed<{ email: string }>("/alerts/subscribe", { method: "POST" }),
-    onSuccess: (r) => setToast({ text: `Check ${r.email} to confirm cold night alerts` }),
+    onSuccess: (r) => setToast({ text: t("v.alertsSent", { email: r.email }) }),
     onError: (e) => setToast({ text: e.message, tone: "error" }),
   });
 
@@ -87,13 +83,14 @@ function Dashboard() {
     <div className="space-y-4 pt-2">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tonight's reports</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{t("v.title")}</h1>
           <p className="text-mute">
-            {openCount} waiting · nearest first{fix ? "" : " (allow location for distances)"}
+            {t("v.sub", { n: openCount })}
+            {fix ? "" : t("v.noLoc")}
           </p>
         </div>
         <button onClick={() => subscribe.mutate()} disabled={subscribe.isPending} className="btn-ghost py-2 text-sm">
-          Cold night alerts
+          {t("v.alerts")}
         </button>
       </div>
 
@@ -111,13 +108,13 @@ function Dashboard() {
 
         <div className="space-y-3 lg:h-[70dvh] lg:overflow-y-auto lg:pr-1">
           <div className="flex gap-1 rounded-lg bg-panel-2 p-1 text-sm">
-            {(["open", "mine"] as const).map((t) => (
+            {(["open", "mine"] as const).map((k) => (
               <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`flex-1 rounded-lg py-2 font-medium ${tab === t ? "bg-panel text-ink" : "text-mute"}`}
+                key={k}
+                onClick={() => setTab(k)}
+                className={`flex-1 rounded-lg py-2 font-medium ${tab === k ? "bg-panel text-ink" : "text-mute"}`}
               >
-                {t === "open" ? "All nearby" : `Mine (${mineCount})`}
+                {k === "open" ? t("v.all") : t("v.mine", { n: mineCount })}
               </button>
             ))}
           </div>
@@ -126,7 +123,7 @@ function Dashboard() {
           {reports.error && <p className="card p-4 text-sm text-red-300">{reports.error.message}</p>}
           {reports.data && !list.length && (
             <div className="card p-6 text-center text-mute">
-              {tab === "mine" ? "You haven't taken any reports yet." : "No one is waiting right now. Stay warm 🧣"}
+              {tab === "mine" ? t("v.noneMine") : t("v.none")}
             </div>
           )}
 
@@ -149,7 +146,7 @@ function Dashboard() {
       </div>
 
       {rescuing && (
-        <Sheet title={`Which shelter took ${rescuing.people === 1 ? "them" : `all ${rescuing.people}`}?`} onClose={() => setRescuing(undefined)}>
+        <Sheet title={rescuing.people === 1 ? t("v.which1") : t("v.whichN", { n: rescuing.people })} onClose={() => setRescuing(undefined)}>
           <div className="space-y-2">
             {rescueOptions.map((s) => {
               const fits = s.bedsFree >= rescuing.people;
@@ -163,8 +160,8 @@ function Dashboard() {
                   <div>
                     <div className="font-medium">{s.name}</div>
                     <div className="text-xs text-mute">
-                      {km(s.distance)} · updated {ago(s.bedsUpdatedAt)}
-                      {s.stale && <span className="text-ember"> · may be out of date</span>}
+                      {km(s.distance)} · {t("v.updated", { ago: ago(s.bedsUpdatedAt, lang) })}
+                      {s.stale && <span className="text-ember">{t("v.stale")}</span>}
                     </div>
                   </div>
                   <div className={`text-lg font-bold tabular-nums ${fits ? "text-warm" : "text-mute"}`}>{s.bedsFree}</div>
@@ -176,17 +173,17 @@ function Dashboard() {
       )}
 
       {closing && (
-        <Sheet title="What happened?" onClose={() => setClosing(undefined)}>
+        <Sheet title={t("v.what")} onClose={() => setClosing(undefined)}>
           <div className="space-y-2">
-            {REASONS.filter((x) => closing.status === "claimed" || x.id !== "refused").map((x) => (
+            {REASONS.filter((x) => closing.status === "claimed" || x !== "refused").map((x) => (
               <button
-                key={x.id}
+                key={x}
                 disabled={act.isPending}
-                onClick={() => act.mutate({ id: closing.id, action: "close", body: { reason: x.id } })}
+                onClick={() => act.mutate({ id: closing.id, action: "close", body: { reason: x } })}
                 className="w-full rounded-lg border border-line bg-panel-2 p-3 text-left hover:border-mute"
               >
-                <div className="font-medium">{x.label}</div>
-                <div className="text-xs text-mute">{x.hint}</div>
+                <div className="font-medium">{t(`v.${x}`)}</div>
+                <div className="text-xs text-mute">{t(`v.${x}.hint`)}</div>
               </button>
             ))}
           </div>
@@ -199,8 +196,9 @@ function Dashboard() {
 }
 
 export default function VolunteerPage() {
+  const { t } = useT();
   return (
-    <RequireAuth title="Help someone tonight" body="Sign in to see reports near you, claim one, and book them a bed.">
+    <RequireAuth title={t("v.gate.title")} body={t("v.gate.body")}>
       <Dashboard />
     </RequireAuth>
   );
