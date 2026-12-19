@@ -9,6 +9,26 @@ Parameters:
   ColdThreshold:
     Type: Number
     Default: 10
+  AuthDomain:
+    Type: String
+    Default: raatbasera
+  GoogleClientId:
+    Type: String
+    Default: ""
+  GoogleClientSecret:
+    Type: String
+    Default: ""
+    NoEcho: true
+  VapidPublicKey:
+    Type: String
+    Default: ""
+  VapidPrivateKey:
+    Type: String
+    Default: ""
+    NoEcho: true
+
+Conditions:
+  HasGoogle: !Not [!Equals [!Ref GoogleClientId, ""]]
 
 Globals:
   Function:
@@ -24,6 +44,8 @@ Globals:
         ALERTS_TOPIC: !Ref AlertsTopic
         USER_POOL_ID: !Ref UserPool
         COLD_THRESHOLD: !Ref ColdThreshold
+        SUBS_TABLE: !Ref SubsTable
+        WEB_ORIGIN: !Ref WebOrigin
 
 Resources:
   UserPool:
@@ -56,6 +78,52 @@ Resources:
       ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
       ReadAttributes: [email, email_verified, name, custom:shelterId]
       WriteAttributes: [email, name]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, profile, aws.cognito.signin.user.admin]
+      CallbackURLs: [!Sub "${WebOrigin}/login/", "http://localhost:3203/login/"]
+      LogoutURLs: [!Sub "${WebOrigin}/", "http://localhost:3203/"]
+      SupportedIdentityProviders: !If [HasGoogle, [COGNITO, !Ref GoogleProvider], [COGNITO]]
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref UserPool
+      Domain: !Ref AuthDomain
+
+  GoogleProvider:
+    Type: AWS::Cognito::UserPoolIdentityProvider
+    Condition: HasGoogle
+    Properties:
+      UserPoolId: !Ref UserPool
+      ProviderName: Google
+      ProviderType: Google
+      ProviderDetails:
+        client_id: !Ref GoogleClientId
+        client_secret: !Ref GoogleClientSecret
+        authorize_scopes: openid email profile
+      AttributeMapping:
+        email: email
+        email_verified: email_verified
+        name: name
+
+  SubsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: S }
+        - { AttributeName: topic, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byTopic
+          KeySchema:
+            - { AttributeName: topic, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
 
   ReportsTable:
     Type: AWS::DynamoDB::Table
@@ -118,7 +186,7 @@ Resources:
     Type: AWS::Serverless::HttpApi
     Properties:
       CorsConfiguration:
-        AllowOrigins: [!Ref WebOrigin]
+        AllowOrigins: [!Ref WebOrigin, "http://localhost:3203"]
         AllowHeaders: [authorization, content-type]
         AllowMethods: [GET, POST, PUT, OPTIONS]
       Auth:
@@ -134,8 +202,13 @@ Resources:
     Properties:
       CodeUri: dist/
       Handler: api.handler
+      Environment:
+        Variables:
+          VAPID_PUBLIC_KEY: !Ref VapidPublicKey
+          VAPID_PRIVATE_KEY: !Ref VapidPrivateKey
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref ReportsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref SubsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref SheltersTable }
         - S3CrudPolicy: { BucketName: !Ref PhotosBucket }
         - SNSPublishMessagePolicy: { TopicName: !GetAtt AlertsTopic.TopicName }
@@ -164,6 +237,8 @@ Resources:
         Join: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/shelters/{id}/join", Method: POST, Auth: { Authorizer: Cognito } } }
         Arrivals: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/shelters/{id}/arrivals", Method: GET, Auth: { Authorizer: Cognito } } }
         Subscribe: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/alerts/subscribe", Method: POST, Auth: { Authorizer: Cognito } } }
+        Watch: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/reports/{id}/watch", Method: POST } }
+        PushVolunteer: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/push/volunteer", Method: POST, Auth: { Authorizer: Cognito } } }
 
   ExpireClaimsFunction:
     Type: AWS::Serverless::Function
@@ -201,6 +276,8 @@ Outputs:
     Value: !Ref UserPool
   UserPoolClientId:
     Value: !Ref UserPoolClient
+  AuthDomain:
+    Value: !Sub ${AuthDomain}.auth.${AWS::Region}.amazoncognito.com
   ReportsTable:
     Value: !Ref ReportsTable
   SheltersTable:
