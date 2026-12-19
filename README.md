@@ -79,6 +79,7 @@ backend/
   src/jobs.ts          scheduled jobs
   src/lib/             reports, shelters, claims, uploads, faces, alerts
   scripts/seed.ts      loads shelters into DynamoDB
+  scripts/demo.ts      sample reports for a demo
   scripts/shelters.json
   test/                integration tests against DynamoDB Local
 web/
@@ -133,6 +134,12 @@ SHELTERS_TABLE=<SheltersTable output> pnpm --filter backend seed
 ```
 
 This prints each shelter's staff code. Shelter staff need it to link their account.
+
+For a demo, fill the map with sample reports (open, claimed and rescued around central Delhi):
+
+```bash
+REPORTS_TABLE=<ReportsTable output> pnpm --filter backend demo
+```
 
 ### 3. Frontend on Amplify
 
