@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { FieldReport } from "@/lib/api";
 import { ago, directions, km } from "@/lib/format";
 
@@ -19,7 +20,13 @@ type Props = {
 export default function ReportCard({ report: r, distance, me, selected, busy, onSelect, onClaim, onRelease, onRescue, onClose }: Props) {
   const mine = r.status === "claimed" && r.claimedBy === me;
   const taken = r.status === "claimed" && !mine;
-  const left = r.expiresAt ? Math.max(0, Math.round((new Date(r.expiresAt).getTime() - Date.now()) / 60_000)) : 0;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!mine) return;
+    const id = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, [mine]);
+  const left = r.expiresAt ? Math.max(0, Math.ceil((new Date(r.expiresAt).getTime() - now) / 60_000)) : 0;
 
   return (
     <article
@@ -53,7 +60,7 @@ export default function ReportCard({ report: r, distance, me, selected, busy, on
             <span>{ago(r.createdAt)}</span>
             {r.seenCount > 1 && <span className="text-ember">seen {r.seenCount}×</span>}
             {taken && <span className="text-cold">{r.claimedName?.split(" ")[0]} is on it</span>}
-            {mine && <span className="text-cold">yours · {left} min left</span>}
+            {mine && <span className={left <= 10 ? "font-medium text-ember" : "text-cold"}>yours · {left} min left</span>}
           </div>
         </div>
       </div>
