@@ -1,17 +1,19 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { confirmSignUp, resendSignUpCode, signIn, signUp } from "aws-amplify/auth";
-import { useAuth } from "@/lib/auth";
+import { confirmSignUp, resendSignUpCode, signIn, signInWithRedirect, signUp } from "aws-amplify/auth";
+import { googleEnabled, useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 
 type Mode = "signin" | "signup" | "confirm";
 
 function Login() {
   const router = useRouter();
-  const next = useSearchParams().get("next") ?? "/volunteer";
-  const { refresh } = useAuth();
+  const params = useSearchParams();
+  const next = params.get("next") ?? "/volunteer";
+  const { user, refresh } = useAuth();
+  const returning = params.has("code");
   const { t } = useT();
   const [mode, setMode] = useState<Mode>("signin");
   const [name, setName] = useState("");
@@ -32,6 +34,18 @@ function Login() {
     } finally {
       setBusy(false);
     }
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    const saved = sessionStorage.getItem("rb:next");
+    sessionStorage.removeItem("rb:next");
+    router.replace(saved ?? next);
+  }, [user, next, router]);
+
+  const google = () => {
+    sessionStorage.setItem("rb:next", next);
+    run(() => signInWithRedirect({ provider: "Google" }));
   };
 
   const finish = async () => {
@@ -73,6 +87,28 @@ function Login() {
         </p>
       </div>
 
+      {returning && !error ? (
+        <div className="card p-6 text-center text-mute">{t("l.returning")}</div>
+      ) : (
+      <>
+      {googleEnabled && mode !== "confirm" && (
+        <div className="space-y-4">
+          <button onClick={google} disabled={busy} className="btn-ghost w-full gap-3">
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z" />
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z" />
+              <path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z" />
+              <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z" />
+            </svg>
+            {t("l.google")}
+          </button>
+          <div className="flex items-center gap-3 text-xs text-mute">
+            <span className="h-px flex-1 bg-line" />
+            {t("l.or")}
+            <span className="h-px flex-1 bg-line" />
+          </div>
+        </div>
+      )}
       <form onSubmit={submit} className="card space-y-3 p-5">
         {mode === "signup" && (
           <input className="input" aria-label={t("l.name")} placeholder={t("l.name")} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
@@ -111,6 +147,8 @@ function Login() {
           {busy ? t("l.wait") : t(mode === "signup" ? "l.create" : mode === "confirm" ? "l.confirmBtn" : "l.signinBtn")}
         </button>
       </form>
+      </>
+      )}
 
       <p className="text-center text-sm text-mute">
         {mode === "signin" ? (

@@ -3,15 +3,33 @@
 import { Amplify } from "aws-amplify";
 import { fetchAuthSession, signOut as amplifySignOut } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
+import "aws-amplify/auth/enable-oauth-listener";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
+
+const AUTH_DOMAIN = process.env.NEXT_PUBLIC_AUTH_DOMAIN;
+const origin = typeof window === "undefined" ? "http://localhost:3203" : window.location.origin;
+
+export const googleEnabled = Boolean(AUTH_DOMAIN);
 
 Amplify.configure({
   Auth: {
     Cognito: {
       userPoolId: process.env.NEXT_PUBLIC_USER_POOL_ID ?? "",
       userPoolClientId: process.env.NEXT_PUBLIC_USER_POOL_CLIENT_ID ?? "",
-      loginWith: { email: true },
+      loginWith: {
+        email: true,
+        ...(AUTH_DOMAIN && {
+          oauth: {
+            domain: AUTH_DOMAIN,
+            scopes: ["openid", "email", "profile", "aws.cognito.signin.user.admin"],
+            redirectSignIn: [`${origin}/login/`],
+            redirectSignOut: [`${origin}/`],
+            responseType: "code" as const,
+            providers: ["Google" as const],
+          },
+        }),
+      },
     },
   },
 });
