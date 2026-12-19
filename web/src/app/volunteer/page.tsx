@@ -93,7 +93,7 @@ function Dashboard() {
           </p>
         </div>
         <button onClick={() => subscribe.mutate()} disabled={subscribe.isPending} className="btn-ghost py-2 text-sm">
-          🔔 Cold night alerts
+          Cold night alerts
         </button>
       </div>
 
