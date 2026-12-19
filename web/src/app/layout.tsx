@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Devanagari } from "next/font/google";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import Providers from "./providers";
 import "./globals.css";
 
@@ -26,10 +27,11 @@ export const viewport: Viewport = { themeColor: "#101114", viewportFit: "cover" 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${plex.variable} ${plexDev.variable}`}>
-      <body className="font-sans text-ink antialiased">
+      <body className="flex min-h-dvh flex-col font-sans text-ink antialiased">
         <Providers>
           <Header />
-          <main className="mx-auto w-full max-w-5xl px-5 pb-[max(4rem,env(safe-area-inset-bottom))]">{children}</main>
+          <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-12">{children}</main>
+          <Footer />
         </Providers>
       </body>
     </html>
