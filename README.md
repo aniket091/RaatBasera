@@ -34,7 +34,7 @@ Raat Basera connects the three:
 - Works by keyboard: visible focus, sheets close on Escape and hand focus back
 - Installable as a PWA (install card on Android, Add to Home Screen hint on iPhone), laid out for a 375 px phone first
 - Push notifications: volunteers get one for every new report, and a reporter can ask to be told when a volunteer takes it and when the person reaches a shelter
-- Sign in with email or with Google (Cognito federation)
+- Email sign-in, with optional Google sign-in through Cognito federation (off unless Google keys are given at deploy)
 
 ## Architecture
 
@@ -68,7 +68,7 @@ flowchart LR
 | Service | Used for |
 | --- | --- |
 | Amplify Hosting | Hosts the Next.js static export |
-| Cognito | Volunteer and shelter staff accounts, Google sign-in, JWTs for the API |
+| Cognito | Volunteer and shelter staff accounts, JWTs for the API |
 | API Gateway (HTTP API) | REST API with a Cognito JWT authorizer on protected routes |
 | Lambda | API handler, claim expiry job, cold night alert job |
 | DynamoDB | Reports (GSIs by status and by shelter), shelters, push subscriptions (TTL) |
