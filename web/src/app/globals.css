@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-night: #0a0f1f;
-  --color-panel: #121a30;
-  --color-panel-2: #18223d;
-  --color-line: #243052;
-  --color-ink: #e9edf7;
-  --color-mute: #8d97b5;
-  --color-ember: #ff8a3d;
-  --color-ember-soft: #ffb27a;
-  --color-warm: #34d399;
-  --color-cold: #7cc4ff;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-night: #101114;
+  --color-panel: #17191d;
+  --color-panel-2: #1e2126;
+  --color-line: #2b2f36;
+  --color-ink: #ece8e1;
+  --color-mute: #9a958c;
+  --color-ember: #e8833a;
+  --color-ember-soft: #f0a066;
+  --color-warm: #6dbb8f;
+  --color-cold: #8fb6d9;
+  --font-sans: var(--font-plex), var(--font-plex-dev), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -19,19 +19,16 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgb(255 138 61 / 0.12), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, rgb(124 196 255 / 0.08), transparent 60%),
-    var(--color-night);
+  background: var(--color-night);
   min-height: 100dvh;
 }
 
 @utility card {
-  @apply rounded-2xl border border-line bg-panel/80 backdrop-blur;
+  @apply rounded-lg border border-line bg-panel;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-3 font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility btn-ember {
@@ -43,7 +40,7 @@ body {
 }
 
 @utility input {
-  @apply w-full rounded-xl border border-line bg-panel-2 px-4 py-3 text-ink placeholder:text-mute focus:border-ember focus:outline-none;
+  @apply w-full rounded-md border border-line bg-panel-2 px-4 py-3 text-ink placeholder:text-mute focus:border-ember focus:outline-none;
 }
 
 .map-dark {
