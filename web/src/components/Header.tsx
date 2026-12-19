@@ -8,7 +8,7 @@ export default function Header() {
   const { user, signOut } = useAuth();
   const { t, lang, setLang } = useT();
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-5">
+    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5">
       <Link href="/" className="flex items-baseline gap-2">
         <span className="whitespace-nowrap text-lg font-bold tracking-tight">Raat Basera</span>
         <span className="hidden text-sm text-mute sm:inline">रैन बसेरा</span>

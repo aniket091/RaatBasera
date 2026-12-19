@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type Stats } from "@/lib/api";
 import { tonightLow } from "@/lib/weather";
 import YourReports from "@/components/YourReports";
+import InstallCard from "@/components/InstallCard";
 import { useT, type Key } from "@/lib/i18n";
 
 const steps = [1, 2, 3] as const;
@@ -57,6 +58,8 @@ export default function Home() {
       </section>
 
       <YourReports />
+
+      <InstallCard />
 
       <ol className="grid gap-8 sm:grid-cols-3">
         {steps.map((n) => (

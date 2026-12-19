@@ -29,7 +29,7 @@ export default function Sheet({ title, onClose, children }: { title: string; onC
         aria-label={title}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-lg outline-none border border-line bg-panel p-5 sm:rounded-lg"
+        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-lg outline-none border border-line bg-panel p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-lg"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
