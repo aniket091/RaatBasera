@@ -4,6 +4,8 @@ Spot someone sleeping out in the cold, report it in ten seconds, and get them to
 
 Built for the WeMakeDevs x AWS Winter hackathon.
 
+**Live:** https://raatbasera.d2sksomwy3gin9.amplifyapp.com
+
 ## Why
 
 Every winter, people sleeping on Delhi's streets die of cold while night shelters (rain baseras) a few kilometres away have empty beds. Passers-by want to help but don't know who to call. Volunteers want to help but don't know where people are. Shelters know their bed counts but nobody else does.
@@ -30,7 +32,9 @@ Raat Basera connects the three:
 - Reports survive a bad network: the send is retried, the form is never cleared on failure, and an offline notice shows until the connection is back
 - A volunteer's claim counts down live and turns orange in the last 10 minutes
 - Works by keyboard: visible focus, sheets close on Escape and hand focus back
-- Installable as a PWA, laid out for a 375 px phone first
+- Installable as a PWA (install card on Android, Add to Home Screen hint on iPhone), laid out for a 375 px phone first
+- Push notifications: volunteers get one for every new report, and a reporter can ask to be told when a volunteer takes it and when the person reaches a shelter
+- Sign in with email or with Google (Cognito federation)
 
 ## Architecture
 
@@ -64,10 +68,10 @@ flowchart LR
 | Service | Used for |
 | --- | --- |
 | Amplify Hosting | Hosts the Next.js static export |
-| Cognito | Volunteer and shelter staff accounts, JWTs for the API |
+| Cognito | Volunteer and shelter staff accounts, Google sign-in, JWTs for the API |
 | API Gateway (HTTP API) | REST API with a Cognito JWT authorizer on protected routes |
 | Lambda | API handler, claim expiry job, cold night alert job |
-| DynamoDB | Reports (GSIs by status and by shelter) and shelters |
+| DynamoDB | Reports (GSIs by status and by shelter), shelters, push subscriptions (TTL) |
 | S3 | Report photos, private, uploaded with presigned POST, expire after 30 days |
 | Rekognition | Face detection so volunteers see blurred faces |
 | SNS | Cold night email alerts to volunteers |
@@ -123,13 +127,25 @@ Needs the AWS CLI and SAM CLI, configured with an account (`aws configure`). `ap
 
 ### 1. Backend
 
+Generate push keys once into `backend/.env` (git ignores it):
+
 ```bash
 cd backend
-pnpm build
-sam deploy --guided --stack-name raatbasera --capabilities CAPABILITY_IAM
+node -e 'const k=require("web-push").generateVAPIDKeys();console.log(`VAPID_PUBLIC_KEY=${k.publicKey}\nVAPID_PRIVATE_KEY=${k.privateKey}`)' >> .env
 ```
 
-Note the outputs: `ApiUrl`, `UserPoolId`, `UserPoolClientId`, `SheltersTable`.
+For Google sign-in, create a Google OAuth web client with redirect URI `https://<AuthDomain>.auth.ap-south-1.amazoncognito.com/oauth2/idpresponse` and add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to the same file. Then:
+
+```bash
+set -a; . ./.env; set +a
+pnpm build
+sam deploy --guided --stack-name raatbasera --capabilities CAPABILITY_IAM \
+  --parameter-overrides WebOrigin=https://<site> AuthDomain=<unique-prefix> \
+  VapidPublicKey=$VAPID_PUBLIC_KEY VapidPrivateKey=$VAPID_PRIVATE_KEY \
+  GoogleClientId=$GOOGLE_CLIENT_ID GoogleClientSecret=$GOOGLE_CLIENT_SECRET
+```
+
+Leave out the Google parameters to deploy without Google sign-in. Note the outputs: `ApiUrl`, `UserPoolId`, `UserPoolClientId`, `AuthDomain`, `SheltersTable`, `ReportsTable`.
 
 ### 2. Seed shelters
 
@@ -152,6 +168,8 @@ REPORTS_TABLE=<ReportsTable output> pnpm --filter backend demo
    - `NEXT_PUBLIC_API_URL` = `ApiUrl`
    - `NEXT_PUBLIC_USER_POOL_ID` = `UserPoolId`
    - `NEXT_PUBLIC_USER_POOL_CLIENT_ID` = `UserPoolClientId`
+   - `NEXT_PUBLIC_VAPID_KEY` = your `VAPID_PUBLIC_KEY`
+   - `NEXT_PUBLIC_AUTH_DOMAIN` = `AuthDomain` (only with Google sign-in)
 3. Deploy. Then redeploy the backend with `--parameter-overrides WebOrigin=https://<your-amplify-domain>` to lock CORS to the site.
 
 ### 4. Cold night alerts
