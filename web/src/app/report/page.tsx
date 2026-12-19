@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { api, type CreatedReport } from "@/lib/api";
+import { api, ApiError, type CreatedReport } from "@/lib/api";
+import { useOnline } from "@/lib/online";
 import { useLocation } from "@/lib/location";
 import { compress, uploadPhoto } from "@/lib/photo";
 import { remember } from "@/lib/mine";
@@ -15,6 +16,7 @@ const CHIPS: Key[] = ["chip.elderly", "chip.child", "chip.blanket", "chip.unwell
 export default function ReportPage() {
   const { t } = useT();
   const { fix, error: locError, loading: locating, locate } = useLocation();
+  const online = useOnline();
   const [photo, setPhoto] = useState<Blob>();
   const [preview, setPreview] = useState<string>();
   const [people, setPeople] = useState(1);
@@ -32,7 +34,7 @@ export default function ReportPage() {
 
   const submit = useMutation({
     mutationFn: async () => {
-      if (!fix) throw new Error("We need your location to send help");
+      if (!fix) throw new Error(t("r.needLoc"));
       const photoKey = photo ? await uploadPhoto(photo) : undefined;
       const fullNote = [chips.map((c) => t(c)).join(", "), note.trim()].filter(Boolean).join(". ");
       const res = await api<CreatedReport>("/reports", {
@@ -42,19 +44,22 @@ export default function ReportPage() {
       remember(res.id);
       return res;
     },
+    retry: (n, e) => n < 2 && !(e instanceof ApiError),
+    retryDelay: (n) => 1500 * (n + 1),
   });
+
+  const failure = submit.error && (submit.error instanceof ApiError || submit.error.message === t("r.needLoc") ? submit.error.message : t("r.netError"));
 
   if (submit.data) {
     const { id, merged, shelters } = submit.data;
     return (
       <div className="mx-auto max-w-xl space-y-6 pt-6">
-        <div className="card border-warm/40 p-6 text-center">
-          <div className="text-4xl">{merged ? "🤝" : "✅"}</div>
-          <h1 className="mt-3 text-2xl font-bold">{merged ? t("r.mergedTitle") : t("r.sentTitle")}</h1>
+        <div className="card border-l-4 border-l-warm p-6">
+          <h1 className="text-2xl font-bold">{merged ? t("r.mergedTitle") : t("r.sentTitle")}</h1>
           <p className="mt-2 text-mute">
             {merged ? t("r.mergedBody") : t("r.sentBody")}
           </p>
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             <Link href={`/track?id=${id}`} className="btn-ember">{t("r.follow")}</Link>
             <Link href="/" className="btn-ghost">{t("r.done")}</Link>
           </div>
@@ -150,10 +155,11 @@ export default function ReportPage() {
         />
       </section>
 
-      {submit.error && <p className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-300">{submit.error.message}</p>}
+      {!online && <p className="rounded-md border border-line bg-panel px-4 py-3 text-sm text-mute">{t("r.offline")}</p>}
+      {failure && online && <p className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-300">{failure}</p>}
 
-      <button onClick={() => submit.mutate()} disabled={!fix || submit.isPending} className="btn-ember w-full py-4 text-lg">
-        {submit.isPending ? t("r.sending") : t("r.send")}
+      <button onClick={() => submit.mutate()} disabled={!fix || !online || submit.isPending} className="btn-ember w-full py-4 text-lg">
+        {submit.isPending ? t("r.sending") : failure ? t("r.resend") : t("r.send")}
       </button>
       <p className="text-center text-sm text-mute">
         {t("r.call.pre")} <a href="tel:112" className="font-semibold text-ember">112</a> {t("call.post")}
