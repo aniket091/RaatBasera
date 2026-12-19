@@ -8,8 +8,10 @@ import { ago } from "@/lib/format";
 import RequireAuth from "@/components/RequireAuth";
 import JoinShelter from "@/components/JoinShelter";
 import Toast, { type ToastMsg } from "@/components/Toast";
+import { useT } from "@/lib/i18n";
 
 function Desk({ shelterId }: { shelterId: string }) {
+  const { t, lang } = useT();
   const qc = useQueryClient();
   const [beds, setBeds] = useState<number>();
   const [toast, setToast] = useState<ToastMsg>();
@@ -31,7 +33,7 @@ function Desk({ shelterId }: { shelterId: string }) {
     mutationFn: (bedsFree: number) => authed<Shelter>(`/shelters/${shelterId}/beds`, { method: "PUT", body: JSON.stringify({ bedsFree }) }),
     onSuccess: (s) => {
       setBeds(s.bedsFree);
-      setToast({ text: "Volunteers now see the new count" });
+      setToast({ text: t("s.toast") });
       qc.invalidateQueries({ queryKey: ["shelters"] });
     },
     onError: (e) => setToast({ text: e.message, tone: "error" }),
@@ -45,7 +47,7 @@ function Desk({ shelterId }: { shelterId: string }) {
   return (
     <div className="mx-auto max-w-xl space-y-5 pt-4">
       <div>
-        <p className="text-sm text-mute">Staff desk</p>
+        <p className="text-sm text-mute">{t("s.desk")}</p>
         <h1 className="text-3xl font-bold tracking-tight">{shelter.name}</h1>
         <p className="text-mute">{shelter.address}</p>
       </div>
@@ -53,54 +55,56 @@ function Desk({ shelterId }: { shelterId: string }) {
       {shelter.stale && !dirty && (
         <div className="card flex items-center justify-between gap-3 border-ember/50 p-4">
           <p className="text-sm">
-            <span className="font-semibold text-ember">Count is {ago(shelter.bedsUpdatedAt).replace(" ago", "")} old.</span>{" "}
-            <span className="text-mute">Volunteers are told it may be wrong.</span>
+            <span className="font-semibold text-ember">
+              {t("s.old", { age: lang === "en" ? ago(shelter.bedsUpdatedAt).replace(" ago", "") : ago(shelter.bedsUpdatedAt, lang) })}
+            </span>{" "}
+            <span className="text-mute">{t("s.oldHint")}</span>
           </p>
           <button onClick={() => save.mutate(shelter.bedsFree)} disabled={save.isPending} className="btn-ghost shrink-0 py-2 text-sm">
-            Still correct
+            {t("s.still")}
           </button>
         </div>
       )}
 
       <section className="card p-6 text-center">
-        <div className="text-sm text-mute">Free beds right now</div>
+        <div className="text-sm text-mute">{t("s.free")}</div>
         <div className="mt-4 flex items-center justify-center gap-6">
-          <button aria-label="One fewer bed" onClick={() => setBeds(Math.max(0, beds - 1))} className="btn-ghost size-14 p-0 text-3xl">−</button>
+          <button aria-label={t("s.fewer")} onClick={() => setBeds(Math.max(0, beds - 1))} className="btn-ghost size-14 p-0 text-3xl">−</button>
           <span className={`w-28 text-7xl font-extrabold tabular-nums ${beds ? "text-warm" : "text-mute"}`}>{beds}</span>
-          <button aria-label="One more bed" onClick={() => setBeds(Math.min(shelter.capacity, beds + 1))} className="btn-ghost size-14 p-0 text-3xl">+</button>
+          <button aria-label={t("s.more")} onClick={() => setBeds(Math.min(shelter.capacity, beds + 1))} className="btn-ghost size-14 p-0 text-3xl">+</button>
         </div>
         <div className="mt-3 text-sm text-mute">
-          of {shelter.capacity} · updated {ago(shelter.bedsUpdatedAt)}
-          {shelter.bedsUpdatedBy ? ` by ${shelter.bedsUpdatedBy}` : ""}
+          {t("s.of", { cap: shelter.capacity, ago: ago(shelter.bedsUpdatedAt, lang) })}
+          {shelter.bedsUpdatedBy ? t("s.by", { name: shelter.bedsUpdatedBy }) : ""}
         </div>
         <div className="mt-5 flex gap-2">
-          <button onClick={() => setBeds(0)} className="btn-ghost flex-1 text-sm">We're full</button>
+          <button onClick={() => setBeds(0)} className="btn-ghost flex-1 text-sm">{t("s.full")}</button>
           <button onClick={() => save.mutate(beds)} disabled={!dirty || save.isPending} className="btn-ember flex-[2]">
-            {save.isPending ? "Saving…" : dirty ? `Save ${beds} beds` : "Saved"}
+            {save.isPending ? t("s.saving") : dirty ? t("s.save", { n: beds }) : t("s.saved")}
           </button>
         </div>
       </section>
 
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-semibold">Brought in by volunteers</h2>
-          <span className="text-sm text-mute">{arrived} people · last 24h</span>
+          <h2 className="font-semibold">{t("s.arrivals")}</h2>
+          <span className="text-sm text-mute">{t("s.arrived", { n: arrived })}</span>
         </div>
         {arrivals.isPending && <div className="card h-20 animate-pulse" />}
         {arrivals.data && !arrivals.data.length && (
-          <div className="card p-5 text-center text-sm text-mute">No one yet tonight. New arrivals show up here and the bed count drops on its own.</div>
+          <div className="card p-5 text-center text-sm text-mute">{t("s.noArrivals")}</div>
         )}
         <div className="card divide-y divide-line">
           {arrivals.data?.map((a) => (
             <div key={a.id} className="flex items-start justify-between gap-3 p-4">
               <div>
                 <div className="font-medium">
-                  {a.people} {a.people === 1 ? "person" : "people"}
-                  {a.claimedName && <span className="font-normal text-mute"> with {a.claimedName.split(" ")[0]}</span>}
+                  {t(a.people === 1 ? "c.one" : "c.many", { n: a.people })}
+                  {a.claimedName && <span className="font-normal text-mute">{t("s.with", { name: a.claimedName.split(" ")[0] })}</span>}
                 </div>
                 {a.note && <p className="mt-0.5 text-sm text-mute">{a.note}</p>}
               </div>
-              <span className="shrink-0 text-xs text-mute">{ago(a.rescuedAt)}</span>
+              <span className="shrink-0 text-xs text-mute">{ago(a.rescuedAt, lang)}</span>
             </div>
           ))}
         </div>
@@ -117,8 +121,9 @@ function ShelterHome() {
 }
 
 export default function ShelterPage() {
+  const { t } = useT();
   return (
-    <RequireAuth title="For shelter staff" body="Keep your free bed count fresh so volunteers bring people where there's room.">
+    <RequireAuth title={t("s.gate.title")} body={t("s.gate.body")}>
       <ShelterHome />
     </RequireAuth>
   );
