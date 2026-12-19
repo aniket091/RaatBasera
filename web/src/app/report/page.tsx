@@ -80,7 +80,7 @@ export default function ReportPage() {
       <section className="card p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">📍</span>
+            <span className={`size-2.5 shrink-0 rounded-full ${fix ? "bg-warm" : locating ? "animate-pulse bg-mute" : "bg-ember"}`} />
             <div>
               <div className="font-medium">
                 {locating ? t("r.locating") : fix ? t("r.located") : t("r.needed")}
@@ -98,15 +98,14 @@ export default function ReportPage() {
         </div>
       </section>
 
-      <section className="card overflow-hidden">
+      <section className="overflow-hidden rounded-lg border border-dashed border-line">
         <label className="block cursor-pointer">
           {preview ? (
             <img src={preview} alt="Photo of the spot" className="aspect-video w-full object-cover" />
           ) : (
-            <div className="grid aspect-video place-items-center bg-panel-2 text-center">
+            <div className="grid aspect-video place-items-center bg-panel text-center hover:bg-panel-2">
               <div>
-                <div className="text-3xl">📷</div>
-                <div className="mt-2 font-medium">{t("r.photo")}</div>
+                <div className="font-medium">{t("r.photo")}</div>
                 <div className="text-sm text-mute">{t("r.photoHint")}</div>
               </div>
             </div>
@@ -133,8 +132,10 @@ export default function ReportPage() {
             <button
               key={c}
               onClick={() => toggle(c)}
-              className={`rounded-full border px-3 py-1.5 text-sm transition ${chips.includes(c) ? "border-ember bg-ember/15 text-ember" : "border-line text-mute hover:text-ink"}`}
+              aria-pressed={chips.includes(c)}
+              className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors ${chips.includes(c) ? "border-ember text-ink" : "border-line text-mute hover:text-ink"}`}
             >
+              <span className={`size-3 rounded-sm border ${chips.includes(c) ? "border-ember bg-ember" : "border-mute"}`} />
               {t(c)}
             </button>
           ))}
@@ -149,7 +150,7 @@ export default function ReportPage() {
         />
       </section>
 
-      {submit.error && <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">{submit.error.message}</p>}
+      {submit.error && <p className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-300">{submit.error.message}</p>}
 
       <button onClick={() => submit.mutate()} disabled={!fix || submit.isPending} className="btn-ember w-full py-4 text-lg">
         {submit.isPending ? t("r.sending") : t("r.send")}
