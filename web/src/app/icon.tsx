@@ -15,23 +15,12 @@ export const art = (box: { width: number; height: number }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(160deg, #18223d 0%, #0a0f1f 70%)",
+          background: "#101114",
         }}
       >
-        <div
-          style={{
-            width: 300 * k,
-            height: 300 * k,
-            borderRadius: 999,
-            background: "radial-gradient(circle, #ffb27a 0%, #ff8a3d 45%, rgba(255,138,61,0) 72%)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 190 * k,
-          }}
-        >
-          🏠
-        </div>
+        <svg width={320 * k} height={320 * k} viewBox="0 0 32 32">
+          <path d="M16 4 2 16h4v12h7v-8h6v8h7V16h4z" fill="#e8833a" />
+        </svg>
       </div>
     ),
     box,
