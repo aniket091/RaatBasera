@@ -336,7 +336,7 @@ const hi: Record<Key, string> = {
   "c.onIt": "{name} जा रहे हैं",
   "c.left": "आपकी · {n} मिनट बाकी",
   "c.go": "मैं जाऊँगा",
-  "c.sheltered": "शेल्टर पहुँचे",
+  "c.sheltered": "पहुँचा दिया",
   "c.directions": "रास्ता",
   "c.couldnt": "नहीं हो पाया",
   "c.drop": "छोड़ें",

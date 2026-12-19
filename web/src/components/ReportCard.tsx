@@ -75,9 +75,9 @@ export default function ReportCard({ report: r, distance, me, selected, busy, on
           {mine && (
             <>
               <button disabled={busy} onClick={onRescue} className="btn-ember flex-1 py-2 text-sm">{t("c.sheltered")}</button>
-              <a href={directions(r.lat, r.lng)} target="_blank" rel="noreferrer" className="btn-ghost py-2 text-sm">{t("c.directions")}</a>
-              <button disabled={busy} onClick={onClose} className="btn-ghost py-2 text-sm">{t("c.couldnt")}</button>
-              <button disabled={busy} onClick={onRelease} className="btn-ghost py-2 text-sm">{t("c.drop")}</button>
+              <a href={directions(r.lat, r.lng)} target="_blank" rel="noreferrer" className="btn-ghost px-3 py-2 text-sm">{t("c.directions")}</a>
+              <button disabled={busy} onClick={onClose} className="btn-ghost px-3 py-2 text-sm">{t("c.couldnt")}</button>
+              <button disabled={busy} onClick={onRelease} className="btn-ghost px-3 py-2 text-sm">{t("c.drop")}</button>
             </>
           )}
         </div>
