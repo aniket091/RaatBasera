@@ -7,16 +7,12 @@ import { tonightLow } from "@/lib/weather";
 import YourReports from "@/components/YourReports";
 import { useT, type Key } from "@/lib/i18n";
 
-const steps = [
-  { icon: "📍", n: 1 },
-  { icon: "🙋", n: 2 },
-  { icon: "🛏️", n: 3 },
-];
+const steps = [1, 2, 3] as const;
 
 function Stat({ label, value, tone }: { label: string; value?: number; tone: string }) {
   return (
-    <div className="card p-4">
-      <div className={`text-3xl font-bold tabular-nums ${tone}`}>{value ?? "–"}</div>
+    <div className="py-4 sm:border-l sm:border-line sm:px-5 sm:first:border-l-0 sm:first:pl-0">
+      <div className={`text-3xl font-semibold tabular-nums ${tone}`}>{value ?? "–"}</div>
       <div className="mt-1 text-sm text-mute">{label}</div>
     </div>
   );
@@ -31,14 +27,11 @@ export default function Home() {
     <div className="space-y-10 pt-6 sm:pt-12">
       <section className="space-y-6">
         {weather.data && (
-          <div className="inline-flex items-center gap-2 rounded-full border border-cold/30 bg-cold/10 px-3 py-1.5 text-sm text-cold">
-            <span>❄️</span>
-            <span>
-              {t("home.weather.pre", { now: weather.data.now })} <b>{weather.data.low}°C</b> {t("home.weather.post")}
-            </span>
-          </div>
+          <p className="border-l-2 border-cold pl-3 text-sm text-cold">
+            {t("home.weather.pre", { now: weather.data.now })} <b>{weather.data.low}°C</b> {t("home.weather.post")}
+          </p>
         )}
-        <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">
+        <h1 className="max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
           {t("home.title.pre")}
           <span className="text-ember">{t("home.title.hl")}</span>
           {t("home.title.post")}
@@ -56,7 +49,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-x-5 border-y border-line sm:grid-cols-4 sm:gap-x-0">
         <Stat label={t("stat.open")} value={stats.data?.open} tone="text-ember" />
         <Stat label={t("stat.claimed")} value={stats.data?.claimed} tone="text-cold" />
         <Stat label={t("stat.rescued")} value={stats.data?.rescued} tone="text-warm" />
@@ -65,20 +58,17 @@ export default function Home() {
 
       <YourReports />
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        {steps.map((s) => (
-          <div key={s.n} className="card p-5">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{s.icon}</span>
-              <span className="text-xs font-semibold uppercase tracking-wider text-mute">{t("step", { n: s.n })}</span>
-            </div>
-            <h3 className="mt-3 font-semibold">{t(`step${s.n}.title` as Key)}</h3>
-            <p className="mt-1 text-sm text-mute">{t(`step${s.n}.body` as Key)}</p>
-          </div>
+      <ol className="grid gap-8 sm:grid-cols-3">
+        {steps.map((n) => (
+          <li key={n} className="border-t-2 border-line pt-4">
+            <span className="text-sm font-medium text-ember tabular-nums">0{n}</span>
+            <h3 className="mt-2 text-lg font-semibold">{t(`step${n}.title` as Key)}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-mute">{t(`step${n}.body` as Key)}</p>
+          </li>
         ))}
-      </section>
+      </ol>
 
-      <p className="text-center text-sm text-mute">
+      <p className="text-sm text-mute">
         {t("call.pre")} <a href="tel:112" className="font-semibold text-ember">112</a> {t("call.post")}
       </p>
     </div>
