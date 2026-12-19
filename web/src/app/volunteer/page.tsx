@@ -212,8 +212,11 @@ function Dashboard() {
 export default function VolunteerPage() {
   const { t } = useT();
   return (
-    <RequireAuth title={t("v.gate.title")} body={t("v.gate.body")}>
-      <Dashboard />
-    </RequireAuth>
+    <>
+      <title>{`${t("title.volunteer")} · Raat Basera`}</title>
+      <RequireAuth title={t("v.gate.title")} body={t("v.gate.body")}>
+        <Dashboard />
+      </RequireAuth>
+    </>
   );
 }

@@ -168,9 +168,13 @@ function Login() {
 }
 
 export default function LoginPage() {
+  const { t } = useT();
   return (
-    <Suspense>
-      <Login />
-    </Suspense>
+    <>
+      <title>{`${t("title.login")} · Raat Basera`}</title>
+      <Suspense>
+        <Login />
+      </Suspense>
+    </>
   );
 }

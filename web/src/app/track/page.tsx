@@ -82,9 +82,13 @@ function Track() {
 }
 
 export default function TrackPage() {
+  const { t } = useT();
   return (
-    <Suspense>
-      <Track />
-    </Suspense>
+    <>
+      <title>{`${t("title.track")} · Raat Basera`}</title>
+      <Suspense>
+        <Track />
+      </Suspense>
+    </>
   );
 }

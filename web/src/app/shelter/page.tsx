@@ -123,8 +123,11 @@ function ShelterHome() {
 export default function ShelterPage() {
   const { t } = useT();
   return (
-    <RequireAuth title={t("s.gate.title")} body={t("s.gate.body")}>
-      <ShelterHome />
-    </RequireAuth>
+    <>
+      <title>{`${t("title.shelter")} · Raat Basera`}</title>
+      <RequireAuth title={t("s.gate.title")} body={t("s.gate.body")}>
+        <ShelterHome />
+      </RequireAuth>
+    </>
   );
 }

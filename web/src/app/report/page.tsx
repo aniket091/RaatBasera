@@ -13,7 +13,7 @@ import { useT, type Key } from "@/lib/i18n";
 
 const CHIPS: Key[] = ["chip.elderly", "chip.child", "chip.blanket", "chip.unwell", "chip.woman"];
 
-export default function ReportPage() {
+function Report() {
   const { t } = useT();
   const { fix, error: locError, loading: locating, locate } = useLocation();
   const online = useOnline();
@@ -166,5 +166,15 @@ export default function ReportPage() {
         {t("r.call.pre")} <a href="tel:112" className="font-semibold text-ember">112</a> {t("call.post")}
       </p>
     </div>
+  );
+}
+
+export default function ReportPage() {
+  const { t } = useT();
+  return (
+    <>
+      <title>{`${t("title.report")} · Raat Basera`}</title>
+      <Report />
+    </>
   );
 }
