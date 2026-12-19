@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useT } from "@/lib/i18n";
 
 export default function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useT();
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -31,7 +33,7 @@ export default function Sheet({ title, onClose, children }: { title: string; onC
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="text-2xl leading-none text-mute hover:text-ink">×</button>
+          <button onClick={onClose} aria-label={t("close")} className="text-2xl leading-none text-mute hover:text-ink">×</button>
         </div>
         {children}
       </div>
