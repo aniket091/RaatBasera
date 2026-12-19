@@ -201,6 +201,8 @@ Outputs:
     Value: !Ref UserPool
   UserPoolClientId:
     Value: !Ref UserPoolClient
+  ReportsTable:
+    Value: !Ref ReportsTable
   SheltersTable:
     Value: !Ref SheltersTable
   AlertsTopic:
