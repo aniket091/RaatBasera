@@ -1,31 +1,23 @@
 import type { TrackedReport } from "@/lib/api";
 import { ago, directions } from "@/lib/format";
-
-const CLOSED = {
-  not_found: "The volunteer reached the spot but couldn't find anyone. They may have moved somewhere warmer.",
-  refused: "The volunteer met them, but they chose not to go to a shelter. They were offered help on the spot.",
-  helped_onsite: "The volunteer helped them right there with blankets, food or a warm drink.",
-  duplicate: "This was the same person as another report, which is being handled.",
-};
+import { useT } from "@/lib/i18n";
 
 type Step = { title: string; body?: React.ReactNode; at?: string; done: boolean; tone: string };
 
 export default function Timeline({ report }: { report: TrackedReport }) {
+  const { t, lang } = useT();
+  const name = report.volunteer ?? t("tl.someone");
   const steps: Step[] = [
     {
-      title: "Reported",
-      body: report.seenCount > 1 ? `${report.seenCount} people reported this spot` : `${report.people} ${report.people === 1 ? "person" : "people"} out in the cold`,
+      title: t("tl.reported"),
+      body: report.seenCount > 1 ? t("tl.seen", { n: report.seenCount }) : t(report.people === 1 ? "tl.one" : "tl.many", { n: report.people }),
       at: report.createdAt,
       done: true,
       tone: "bg-ember",
     },
     {
-      title: !report.claimedAt
-        ? "Waiting for a volunteer"
-        : report.status === "claimed"
-          ? `${report.volunteer ?? "A volunteer"} is on the way`
-          : `${report.volunteer ?? "A volunteer"} took it`,
-      body: report.status === "claimed" ? "They claimed it so no one else doubles up." : report.claimedAt ? undefined : "Volunteers nearby can see this on their map.",
+      title: !report.claimedAt ? t("tl.waiting") : t(report.status === "claimed" ? "tl.onway" : "tl.took", { name }),
+      body: report.status === "claimed" ? t("tl.claimedBody") : report.claimedAt ? undefined : t("tl.waitingBody"),
       at: report.claimedAt,
       done: Boolean(report.claimedAt),
       tone: "bg-cold",
@@ -33,19 +25,19 @@ export default function Timeline({ report }: { report: TrackedReport }) {
   ];
 
   if (report.status === "closed" && report.closedReason) {
-    steps.push({ title: "Closed", body: CLOSED[report.closedReason], at: report.closedAt, done: true, tone: "bg-mute" });
+    steps.push({ title: t("tl.closed"), body: t(`tl.${report.closedReason}`), at: report.closedAt, done: true, tone: "bg-mute" });
   } else {
     steps.push({
-      title: report.shelter ? `Safe at ${report.shelter.name}` : "Bed in a shelter",
+      title: report.shelter ? t("tl.safe", { name: report.shelter.name }) : t("tl.bed"),
       body: report.shelter ? (
         <>
           {report.shelter.address} ·{" "}
           <a className="text-cold hover:underline" href={directions(report.shelter.lat, report.shelter.lng)} target="_blank" rel="noreferrer">
-            map
+            {t("tl.map")}
           </a>
         </>
       ) : (
-        "A bed gets booked the moment they arrive."
+        t("tl.bedBody")
       ),
       at: report.rescuedAt,
       done: report.status === "rescued",
@@ -63,7 +55,7 @@ export default function Timeline({ report }: { report: TrackedReport }) {
           </span>
           <div className="flex items-baseline justify-between gap-3">
             <h3 className={`font-semibold ${s.done ? "" : "text-mute"}`}>{s.title}</h3>
-            {s.at && <span className="shrink-0 text-xs text-mute">{ago(s.at)}</span>}
+            {s.at && <span className="shrink-0 text-xs text-mute">{ago(s.at, lang)}</span>}
           </div>
           {s.body && <p className="mt-1 text-sm text-mute">{s.body}</p>}
         </li>

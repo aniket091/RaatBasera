@@ -9,14 +9,14 @@ import { ago } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 
 const LABEL = {
-  open: { text: "Waiting for a volunteer", tone: "text-ember" },
-  claimed: { text: "Volunteer on the way", tone: "text-cold" },
-  rescued: { text: "Safe in a shelter", tone: "text-warm" },
-  closed: { text: "Closed", tone: "text-mute" },
-};
+  open: { text: "tl.waiting", tone: "text-ember" },
+  claimed: { text: "y.claimed", tone: "text-cold" },
+  rescued: { text: "y.rescued", tone: "text-warm" },
+  closed: { text: "tl.closed", tone: "text-mute" },
+} as const;
 
 export default function YourReports() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [mine, setMine] = useState<Mine[]>([]);
   useEffect(() => setMine(myReports().slice(0, 5)), []);
 
@@ -40,9 +40,9 @@ export default function YourReports() {
           return (
             <Link key={m.id} href={`/track?id=${m.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-panel-2/60">
               <div>
-                <div className={`font-medium ${label?.tone ?? "text-mute"}`}>{label?.text ?? "Checking…"}</div>
+                <div className={`font-medium ${label?.tone ?? "text-mute"}`}>{t(label?.text ?? "y.checking")}</div>
                 <div className="text-sm text-mute">
-                  Reported {ago(m.at)}
+                  {t("y.reported", { ago: ago(m.at, lang) })}
                   {r?.shelter ? ` · ${r.shelter.name}` : ""}
                 </div>
               </div>

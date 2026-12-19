@@ -6,11 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { api, type TrackedReport } from "@/lib/api";
 import Timeline from "@/components/Timeline";
+import { useT } from "@/lib/i18n";
 
 const DONE = ["rescued", "closed"];
 
 function Track() {
   const id = useSearchParams().get("id");
+  const { t } = useT();
   const report = useQuery({
     queryKey: ["report", id],
     queryFn: () => api<TrackedReport>(`/reports/${id}`),
@@ -24,7 +26,7 @@ function Track() {
     else navigator.clipboard.writeText(url);
   };
 
-  if (!id) return <p className="pt-10 text-center text-mute">No report id in the link.</p>;
+  if (!id) return <p className="pt-10 text-center text-mute">{t("t.noId")}</p>;
   if (report.isPending) return <div className="card mx-auto mt-10 h-64 max-w-xl animate-pulse" />;
   if (report.error) return <p className="pt-10 text-center text-mute">{report.error.message}</p>;
 
@@ -33,17 +35,17 @@ function Track() {
     <div className="mx-auto max-w-xl space-y-6 pt-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Your report</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{t("t.title")}</h1>
           <p className="mt-1 text-sm text-mute">
-            {DONE.includes(r.status) ? "This one is wrapped up. Thank you for caring." : "Updates every 20 seconds while help is on the way."}
+            {DONE.includes(r.status) ? t("t.done") : t("t.live")}
           </p>
         </div>
-        <button onClick={share} className="btn-ghost shrink-0 px-3 py-2 text-sm">Share</button>
+        <button onClick={share} className="btn-ghost shrink-0 px-3 py-2 text-sm">{t("t.share")}</button>
       </div>
       <div className="card p-6">
         <Timeline report={r} />
       </div>
-      <Link href="/report" className="btn-ghost w-full">Report someone else</Link>
+      <Link href="/report" className="btn-ghost w-full">{t("t.again")}</Link>
     </div>
   );
 }

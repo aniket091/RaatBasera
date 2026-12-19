@@ -1,17 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { Key } from "./i18n";
 
 export type Fix = { lat: number; lng: number; accuracy: number };
 
 export const useLocation = () => {
   const [fix, setFix] = useState<Fix>();
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<Key>();
   const [loading, setLoading] = useState(true);
 
   const locate = useCallback(() => {
     if (!navigator.geolocation) {
-      setError("This browser can't share location");
+      setError("loc.unsupported");
       setLoading(false);
       return;
     }
@@ -23,7 +24,7 @@ export const useLocation = () => {
         setLoading(false);
       },
       (e) => {
-        setError(e.code === e.PERMISSION_DENIED ? "Location permission was denied" : "Couldn't get your location");
+        setError(e.code === e.PERMISSION_DENIED ? "loc.denied" : "loc.failed");
         setLoading(false);
       },
       { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },

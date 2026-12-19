@@ -86,7 +86,7 @@ export default function ReportPage() {
                 {locating ? t("r.locating") : fix ? t("r.located") : t("r.needed")}
               </div>
               <div className="text-sm text-mute">
-                {fix ? t("r.accuracy", { m: fix.accuracy }) : locError ?? t("r.stand")}
+                {fix ? t("r.accuracy", { m: fix.accuracy }) : t(locError ?? "r.stand")}
               </div>
             </div>
           </div>
